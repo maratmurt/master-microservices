@@ -5,9 +5,12 @@ spring:
   application:
     name: configserver
   profiles:
-    active: native
+    active: git
   cloud:
     config:
       server:
-        native:
-          search-locations: file:///C:\Users\marat\IdeaProjects\TUTORIALS\Microservices\Master_microservices\section6\v1-springboot\config
+        git:
+          uri: https://github.com/maratmurt/eazybank-config.git
+#          default-label: main
+#          clone-on-start: true
+#          force-pull: true
