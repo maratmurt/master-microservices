@@ -17,3 +17,18 @@ spring:
 
 encrypt:
   key: mqc0984unr034un3u4nvq3n
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  endpoint:
+    health:
+      probes:
+        enabled: true

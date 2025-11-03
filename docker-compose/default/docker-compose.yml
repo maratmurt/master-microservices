@@ -1,0 +1,83 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - eazybank
+    healthcheck:
+      test: "rabbitmq-diagnostics check_port_connectivity"
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+      interval: 10s
+
+  configserver:
+    image: "maratmurt/configserver:s6"
+    container_name: configserver-ms
+    ports:
+      - "8071:8071"
+    networks:
+      - eazybank
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+    healthcheck:
+      test: "curl --fail --silent localhost:8071/actuator/health/readiness | grep UP || exit 1"
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+      interval: 10s
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  accounts:
+    image: "maratmurt/accounts:s6"
+    container_name: accounts-ms
+    ports:
+      - "8080:8080"
+    networks:
+      - eazybank
+    environment:
+      SPRING_CONFIG_IMPORT: configserver:http://configserver:8071
+      SPRING_PROFILES_ACTIVE: default
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      configserver:
+        condition: service_healthy
+
+  loans:
+    image: "maratmurt/loans:s6"
+    container_name: loans-ms
+    ports:
+      - "8090:8090"
+    networks:
+      - eazybank
+    environment:
+      SPRING_CONFIG_IMPORT: configserver:http://configserver:8071
+      SPRING_PROFILES_ACTIVE: default
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      configserver:
+        condition: service_healthy
+
+  cards:
+    image: "maratmurt/cards:s6"
+    container_name: cards-ms
+    ports:
+      - "9000:9000"
+    networks:
+      - eazybank
+    environment:
+      SPRING_CONFIG_IMPORT: configserver:http://configserver:8071
+      SPRING_PROFILES_ACTIVE: default
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      configserver:
+        condition: service_healthy
+
+networks:
+  eazybank:
+    driver: "bridge"
