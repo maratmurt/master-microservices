@@ -5,8 +5,9 @@ services:
     ports:
       - "5672:5672"
       - "15672:15672"
-    networks:
-      - eazybank
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
     healthcheck:
       test: "rabbitmq-diagnostics check_port_connectivity"
       timeout: 5s
@@ -19,10 +20,9 @@ services:
     container_name: configserver-ms
     ports:
       - "8071:8071"
-    networks:
-      - eazybank
-    environment:
-      SPRING_RABBITMQ_HOST: rabbitmq
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
     healthcheck:
       test: "curl --fail --silent localhost:8071/actuator/health/readiness | grep UP || exit 1"
       timeout: 5s
@@ -38,12 +38,9 @@ services:
     container_name: accounts-ms
     ports:
       - "8080:8080"
-    networks:
-      - eazybank
-    environment:
-      SPRING_CONFIG_IMPORT: configserver:http://configserver:8071
-      SPRING_PROFILES_ACTIVE: default
-      SPRING_RABBITMQ_HOST: rabbitmq
+    extends:
+      file: common-config.yml
+      service: microservice-configserver-config
     depends_on:
       configserver:
         condition: service_healthy
@@ -53,12 +50,9 @@ services:
     container_name: loans-ms
     ports:
       - "8090:8090"
-    networks:
-      - eazybank
-    environment:
-      SPRING_CONFIG_IMPORT: configserver:http://configserver:8071
-      SPRING_PROFILES_ACTIVE: default
-      SPRING_RABBITMQ_HOST: rabbitmq
+    extends:
+      file: common-config.yml
+      service: microservice-configserver-config
     depends_on:
       configserver:
         condition: service_healthy
@@ -68,12 +62,9 @@ services:
     container_name: cards-ms
     ports:
       - "9000:9000"
-    networks:
-      - eazybank
-    environment:
-      SPRING_CONFIG_IMPORT: configserver:http://configserver:8071
-      SPRING_PROFILES_ACTIVE: default
-      SPRING_RABBITMQ_HOST: rabbitmq
+    extends:
+      file: common-config.yml
+      service: microservice-configserver-config
     depends_on:
       configserver:
         condition: service_healthy
