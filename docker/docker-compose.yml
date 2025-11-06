@@ -1,3 +1,5 @@
+name: eazybank
+
 services:
   rabbitmq:
     image: rabbitmq:4-management
@@ -16,7 +18,8 @@ services:
       interval: 10s
 
   configserver:
-    image: "maratmurt/configserver:s6"
+    build:
+      context: ../configserver
     container_name: configserver-ms
     ports:
       - "8071:8071"
@@ -34,10 +37,16 @@ services:
         condition: service_healthy
 
   accounts:
-    image: "maratmurt/accounts:s6"
+    build:
+      context: ..
+      dockerfile: docker/template.dockerfile
+      args:
+        MODULE: accounts
     container_name: accounts-ms
     ports:
       - "8080:8080"
+    environment:
+      SPRING_APPLICATION_NAME: accounts
     extends:
       file: common-config.yml
       service: microservice-configserver-config
@@ -46,10 +55,16 @@ services:
         condition: service_healthy
 
   loans:
-    image: "maratmurt/loans:s6"
+    build:
+      context: ..
+      dockerfile: docker/template.dockerfile
+      args:
+        MODULE: loans
     container_name: loans-ms
     ports:
       - "8090:8090"
+    environment:
+      SPRING_APPLICATION_NAME: loans
     extends:
       file: common-config.yml
       service: microservice-configserver-config
@@ -58,10 +73,16 @@ services:
         condition: service_healthy
 
   cards:
-    image: "maratmurt/cards:s6"
+    build:
+      context: ..
+      dockerfile: docker/template.dockerfile
+      args:
+        MODULE: cards
     container_name: cards-ms
     ports:
       - "9000:9000"
+    environment:
+      SPRING_APPLICATION_NAME: cards
     extends:
       file: common-config.yml
       service: microservice-configserver-config
