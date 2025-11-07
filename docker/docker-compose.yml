@@ -55,6 +55,30 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  eurekaserver:
+    build:
+      context: ..
+      dockerfile: docker/template.dockerfile
+      args:
+        MODULE: eurekaserver
+    container_name: eurekaserver-ms
+    ports:
+      - "8070:8070"
+    environment:
+      SPRING_APPLICATION_NAME: eurekaserver
+    extends:
+      file: common-config.yml
+      service: microservice-configserver-config
+    healthcheck:
+      test: "curl --fail --silent localhost:8070/actuator/health/readiness | grep UP || exit 1"
+      timeout: 5s
+      start_period: 5s
+      retries: 5
+      interval: 10s
+    depends_on:
+      configserver:
+        condition: service_healthy
+
   accounts:
     build:
       context: ..

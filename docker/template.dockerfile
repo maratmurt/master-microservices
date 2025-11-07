@@ -1,4 +1,4 @@
-FROM eclipse-temurin:17-jdk-alpine
+FROM eclipse-temurin:17-jdk-jammy
 
 ARG MODULE
 COPY ${MODULE}/target/*.jar app.jar
