@@ -121,6 +121,27 @@ services:
       db:
         condition: service_healthy
 
+  loans1:
+    build:
+      context: ..
+      dockerfile: docker/template.dockerfile
+      args:
+        MODULE: loans
+    container_name: loans-ms1
+    ports:
+      - "8091:8090"
+    environment:
+      SPRING_APPLICATION_NAME: loans
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/loans_db
+    extends:
+      file: common-config.yml
+      service: microservice-configserver-config
+    depends_on:
+      configserver:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+
   cards:
     build:
       context: ..
