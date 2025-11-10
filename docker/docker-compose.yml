@@ -94,6 +94,12 @@ services:
     extends:
       file: common-config.yml
       service: microservice-configserver-config
+    healthcheck:
+      test: "curl --fail --silent localhost:8080/actuator/health/readiness | grep UP || exit 1"
+      timeout: 5s
+      start_period: 5s
+      retries: 5
+      interval: 10s
     depends_on:
       configserver:
         condition: service_healthy
@@ -115,6 +121,12 @@ services:
     extends:
       file: common-config.yml
       service: microservice-configserver-config
+    healthcheck:
+      test: "curl --fail --silent localhost:8090/actuator/health/readiness | grep UP || exit 1"
+      timeout: 5s
+      start_period: 5s
+      retries: 5
+      interval: 10s
     depends_on:
       configserver:
         condition: service_healthy
@@ -157,8 +169,46 @@ services:
     extends:
       file: common-config.yml
       service: microservice-configserver-config
+    healthcheck:
+      test: "curl --fail --silent localhost:9000/actuator/health/readiness | grep UP || exit 1"
+      timeout: 5s
+      start_period: 5s
+      retries: 5
+      interval: 10s
     depends_on:
       configserver:
         condition: service_healthy
       db:
+        condition: service_healthy
+
+  gatewayserver:
+    build:
+      context: ..
+      dockerfile: docker/template.dockerfile
+      args:
+        MODULE: gatewayserver
+    container_name: gatewayserver-ms
+    ports:
+      - "8072:8072"
+    environment:
+      SPRING_APPLICATION_NAME: gatewayserver
+    extends:
+      file: common-config.yml
+      service: microservice-configserver-config
+    healthcheck:
+      test: "curl --fail --silent localhost:8072/actuator/health/readiness | grep UP || exit 1"
+      timeout: 5s
+      start_period: 5s
+      retries: 5
+      interval: 10s
+    depends_on:
+      configserver:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_healthy
+      accounts:
+        condition: service_healthy
+      loans:
+        condition: service_healthy
+      cards:
         condition: service_healthy
