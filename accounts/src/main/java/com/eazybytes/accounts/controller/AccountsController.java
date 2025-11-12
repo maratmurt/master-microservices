@@ -204,10 +204,9 @@ public class AccountsController {
     @GetMapping("/build-info")
     public ResponseEntity<String> getBuildInfo() {
         logger.debug("getBuildInfo() method invoked");
-//        return ResponseEntity
-//                    .status(HttpStatus.OK)
-//                    .body(buildVersion);
-        throw new NullPointerException();
+        return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(buildVersion);
     }
 
     public ResponseEntity<String> getBuildInfoFallback(Throwable throwable) {
