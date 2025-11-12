@@ -102,10 +102,10 @@ public class CardsController {
     })
     @GetMapping("/fetch")
     public ResponseEntity<CardsDto> fetchCardDetails(
-            @RequestHeader("eazybank-corellation-id") String correlationId,
+            @RequestHeader("eazybank-correlation-id") String correlationId,
             @RequestParam @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile number must be 10 digits") String mobileNumber
     ) {
-        logger.debug("eazybank-corellation-id found: {}", correlationId);
+        logger.debug("eazybank-correlation-id found: {}", correlationId);
         CardsDto cardsDto = iCardsService.fetchCard(mobileNumber);
         return ResponseEntity.status(HttpStatus.OK).body(cardsDto);
     }
