@@ -17,6 +17,10 @@ spring:
           httpclient:
             connect-timeout: 1000
             response-timeout: 2s
+  data:
+    redis:
+      connect-timeout: 2s
+      timeout: 1s
 
 management:
   endpoints:
