@@ -1,5 +1,7 @@
 services:
   network-deploy-service:
+    networks:
+      - eazybank
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
 
@@ -12,3 +14,7 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka
+      JAVA_TOOL_OPTIONS: "-javaagent:/opentelemetry-javaagent-2.11.0.jar"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none

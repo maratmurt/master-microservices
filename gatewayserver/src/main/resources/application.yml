@@ -16,11 +16,13 @@ spring:
               lower-case-service-id: true
           httpclient:
             connect-timeout: 1000
-            response-timeout: 2s
+            response-timeout: 10s
   data:
     redis:
       connect-timeout: 2s
       timeout: 1s
+      host: 127.0.0.1
+      port: 6379
 
 management:
   endpoints:
@@ -41,6 +43,9 @@ management:
         enabled: true
     gateway:
       access: unrestricted
+  metrics:
+    tags:
+      application: ${spring.application.name}
 
 info:
   app:
@@ -51,6 +56,8 @@ info:
 logging:
   level:
     com.eazybytes.gatewayserver: DEBUG
+  pattern:
+    level: "%5p [${spring.application.name},%X{trace_id},%X{span_id}]"
 
 resilience4j:
   circuitbreaker:
