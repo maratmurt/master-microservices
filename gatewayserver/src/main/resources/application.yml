@@ -23,6 +23,11 @@ spring:
       timeout: 1s
       host: 127.0.0.1
       port: 6379
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:7080/realms/master/protocol/openid-connect/certs
 
 management:
   endpoints:
