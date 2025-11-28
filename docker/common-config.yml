@@ -1,7 +1,5 @@
 services:
   network-deploy-service:
-    networks:
-      - eazybank
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
 

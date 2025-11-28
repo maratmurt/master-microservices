@@ -96,8 +96,6 @@ services:
       args:
         MODULE: accounts
     container_name: accounts-ms
-    ports:
-      - "8080:8080"
     environment:
       SPRING_APPLICATION_NAME: accounts
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/accounts_db
@@ -124,8 +122,6 @@ services:
       args:
         MODULE: loans
     container_name: loans-ms
-    ports:
-      - "8090:8090"
     environment:
       SPRING_APPLICATION_NAME: loans
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/loans_db
@@ -152,8 +148,6 @@ services:
       args:
         MODULE: cards
     container_name: cards-ms
-    ports:
-      - "9000:9000"
     environment:
       SPRING_APPLICATION_NAME: cards
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/cards_db
@@ -185,6 +179,7 @@ services:
     environment:
       SPRING_APPLICATION_NAME: gatewayserver
       OTEL_SERVICE_NAME: gatewayserver
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/master/protocol/openid-connect/certs
     extends:
       file: common-config.yml
       service: microservice-configserver-config
@@ -223,7 +218,7 @@ services:
       timeout: 10s
       retries: 10
     networks: &loki-dns
-      eazybank:
+      default:
         aliases:
           - loki
 
@@ -431,13 +426,12 @@ services:
       KEYCLOAK_ADMIN_PASSWORD: admin
     command:
       - start-dev
+    volumes:
+      - keycloak-data:/var/lib/postgresql/data
     extends:
       file: common-config.yml
       service: network-deploy-service
 
-networks:
-  eazybank:
-    driver: "bridge"
-
 volumes:
   mysql-data:
+  keycloak-data:
