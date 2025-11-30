@@ -424,14 +424,33 @@ services:
     environment:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: mysql
+      KC_DB_URL_HOST: db
+      KC_DB_DATABASE: keycloak
+      KC_DB_USERNAME: root
+      KC_DB_PASSWORD: root
     command:
       - start-dev
-    volumes:
-      - keycloak-data:/var/lib/postgresql/data
     extends:
       file: common-config.yml
       service: network-deploy-service
 
+  message:
+    build:
+      context: ..
+      dockerfile: docker/template.dockerfile
+      args:
+        MODULE: message
+    container_name: message-ms
+    environment:
+      SPRING_APPLICATION_NAME: message
+      OTEL_SERVICE_NAME: message
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
 volumes:
   mysql-data:
-  keycloak-data:
