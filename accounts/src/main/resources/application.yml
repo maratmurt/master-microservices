@@ -18,12 +18,15 @@ spring:
   config:
     import: optional:configserver:http://localhost:8071
   rabbitmq:
-    host: localhost
-    port: 5672
+    connection-timeout: 10s
   cloud:
     openfeign:
       circuitbreaker:
         enabled: true
+    stream:
+      bindings:
+        sendCommunication-out-0:
+          destination: send-communication
 
 management:
   endpoints:
