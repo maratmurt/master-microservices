@@ -8,6 +8,10 @@ spring:
     function:
       definition: email|sms
     stream:
+      kafka:
+        binder:
+          brokers:
+            - localhost:9092
       bindings:
         emailsms-in-0:
           destination: send-communication

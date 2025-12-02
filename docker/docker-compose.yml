@@ -100,6 +100,7 @@ services:
       SPRING_APPLICATION_NAME: accounts
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/accounts_db
       OTEL_SERVICE_NAME: accounts
+      SPRING_CLOUD_STREAM_KAFKA_BINDER_BROKERS: kafka:9092
     extends:
       file: common-config.yml
       service: microservice-configserver-config
@@ -113,6 +114,8 @@ services:
       configserver:
         condition: service_healthy
       db:
+        condition: service_healthy
+      kafka:
         condition: service_healthy
 
   loans:
@@ -445,12 +448,46 @@ services:
     environment:
       SPRING_APPLICATION_NAME: message
       OTEL_SERVICE_NAME: message
+      SPRING_CLOUD_STREAM_KAFKA_BINDER_BROKERS: kafka:9092
     extends:
       file: common-config.yml
       service: network-deploy-service
     depends_on:
-      rabbitmq:
+      kafka:
         condition: service_healthy
+
+  kafka:
+    image: confluentinc/cp-kafka:7.8.0
+    hostname: kafka
+    container_name: kafka
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+      - "29092:29092"
+    environment:
+      KAFKA_KRAFT_MODE: "true"  # Enables KRaft mode.
+      KAFKA_PROCESS_ROLES: controller,broker  # Kafka acts as both controller and broker.
+      KAFKA_NODE_ID: 1  # Unique ID for the Kafka instance.
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"  # Controller quorum.
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,EXTERNAL://0.0.0.0:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LOG_DIRS: /var/lib/kafka/data  # Log storage location.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"  # Enables automatic topic creation.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1  # Single replica for simplicity.
+      KAFKA_LOG_RETENTION_HOURS: 168  # Log retention period (7 days).
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0  # No rebalance delay.
+      CLUSTER_ID: "Mk3OEYBSD34fcwNTJENDM2Qk"  # Unique Kafka cluster ID.
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+    healthcheck:
+      test: "kafka-broker-api-versions --bootstrap-server kafka:9092 >/dev/null 2>&1"
+      interval: 10s
+      timeout: 10s
+      retries: 10
 
 volumes:
   mysql-data:
