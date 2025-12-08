@@ -437,6 +437,8 @@ services:
     extends:
       file: common-config.yml
       service: network-deploy-service
+    depends_on:
+      - db
 
   message:
     build:
